@@ -22,11 +22,20 @@
  */
 #pragma once
 
+#if __has_include(<sys / cdefs.h>)
 #include <sys/cdefs.h>
+#endif
 
 #include <jni.h>
 
 #include <nativehelper/JNIHelp.h>
+
+#ifdef LIBNATIVEHELPER_EXPORTS
+#undef JNIEXPORT_API
+#define JNIEXPORT_API __declspec(dllexport)
+#else
+#define JNIEXPORT_API __declspec(dllimport)
+#endif
 
 __BEGIN_DECLS
 
@@ -37,7 +46,7 @@ __BEGIN_DECLS
  *
  * This method performs a JNI call to java.nio.NIOAccess.getBaseArray().
  */
-jarray jniGetNioBufferBaseArray(C_JNIEnv* env, jobject nioBuffer);
+JNIEXPORT_API jarray jniGetNioBufferBaseArray(C_JNIEnv* env, jobject nioBuffer);
 
 /*
  * Gets the offset of the current buffer position in bytes from the start of the managed heap
@@ -47,7 +56,7 @@ jarray jniGetNioBufferBaseArray(C_JNIEnv* env, jobject nioBuffer);
  *
  * This method performs a JNI call to java.nio.NIOAccess.getBaseArrayOffset().
  */
-jint jniGetNioBufferBaseArrayOffset(C_JNIEnv* env, jobject nioBuffer);
+JNIEXPORT_API jint jniGetNioBufferBaseArrayOffset(C_JNIEnv* env, jobject nioBuffer);
 
 /*
  * Gets field information from a java.nio.Buffer instance.
@@ -57,7 +66,7 @@ jint jniGetNioBufferBaseArrayOffset(C_JNIEnv* env, jobject nioBuffer);
  * Returns the |address| field of the java.nio.Buffer instance which is only valid (non-zero) when
  * the buffer is backed by a direct buffer.
  */
-jlong jniGetNioBufferFields(C_JNIEnv* env,
+JNIEXPORT_API jlong jniGetNioBufferFields(C_JNIEnv* env,
                             jobject nioBuffer,
                             /*out*/jint* position,
                             /*out*/jint* limit,
@@ -71,12 +80,12 @@ jlong jniGetNioBufferFields(C_JNIEnv* env,
  * This method reads the |address|, |position|, and |elementSizeShift| fields from the
  * java.nio.Buffer instance to calculate the pointer address for the current position.
  */
-jlong jniGetNioBufferPointer(C_JNIEnv* env, jobject nioBuffer);
+JNIEXPORT_API jlong jniGetNioBufferPointer(C_JNIEnv* env, jobject nioBuffer);
 
 /*
  * Clear the cache of constants libnativehelper is using.
  */
-void jniUninitializeConstants();
+JNIEXPORT_API void jniUninitializeConstants();
 
 __END_DECLS
 

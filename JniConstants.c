@@ -16,7 +16,11 @@
 
 #include "JniConstants.h"
 
+#if __has_include(<pthread.h>)
 #include <pthread.h>
+#endif
+
+#include <cutils/threads.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <string.h>

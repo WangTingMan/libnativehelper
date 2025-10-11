@@ -16,9 +16,19 @@
 
 #pragma once
 
+#if __has_include(<sys / cdefs.h>)
 #include <sys/cdefs.h>
+#endif
 
 #include <stdbool.h>
+#include <cutils/cutils_export.h>
+
+#ifdef LIBNATIVEHELPER_EXPORTS
+#undef JNIEXPORT_API
+#define JNIEXPORT_API __declspec(dllexport)
+#else
+#define JNIEXPORT_API __declspec(dllimport)
+#endif
 
 __BEGIN_DECLS
 
@@ -35,7 +45,7 @@ struct JniInvocationImpl;
 /*
  * Creates an instance of a JniInvocationImpl.
  */
-struct JniInvocationImpl* JniInvocationCreate();
+JNIEXPORT_API struct JniInvocationImpl* JniInvocationCreate();
 
 /*
  * Associates a library with a JniInvocationImpl instance. The library should export C symbols for
@@ -53,12 +63,12 @@ struct JniInvocationImpl* JniInvocationCreate();
  *
  * Returns true on success, false otherwise.
  */
-bool JniInvocationInit(struct JniInvocationImpl* instance, const char* library);
+JNIEXPORT_API bool JniInvocationInit(struct JniInvocationImpl* instance, const char* library);
 
 /*
  * Release resources associated with JniInvocationImpl instance.
  */
-void JniInvocationDestroy(struct JniInvocationImpl* instance);
+JNIEXPORT_API void JniInvocationDestroy(struct JniInvocationImpl* instance);
 
 /*
  * Gets the default library for JNI invocation. The default library is "libart.so". This value may
@@ -76,7 +86,7 @@ void JniInvocationDestroy(struct JniInvocationImpl* instance);
  * properties. The returned value may be |library|, |buffer|, or a pointer to a string constant
  * "libart.so".
  */
-const char* JniInvocationGetLibrary(const char* library, char* buffer);
+JNIEXPORT_API const char* JniInvocationGetLibrary(const char* library, char* buffer);
 
 __END_DECLS
 

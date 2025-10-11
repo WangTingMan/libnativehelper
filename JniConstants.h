@@ -16,9 +16,13 @@
 
 #pragma once
 
+#if __has_include(<sys / cdefs.h>)
 #include <sys/cdefs.h>
+#endif
 
 #include <jni.h>
+
+#include <cutils/cutils_export.h>
 
 __BEGIN_DECLS
 

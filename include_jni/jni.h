@@ -26,6 +26,8 @@
 #include <stdarg.h>
 #include <stdint.h>
 
+#include <cutils/cutils_export.h>
+
 /* Primitive types that match up with Java equivalents. */
 typedef uint8_t  jboolean; /* unsigned 8 bits */
 typedef int8_t   jbyte;    /* signed 8 bits */
@@ -771,7 +773,9 @@ struct _JNIEnv {
     CALL_STATIC_TYPE(jfloat, Float)
     CALL_STATIC_TYPE(jdouble, Double)
 
+#ifndef _MSC_VER
     __attribute__((no_stack_protector))
+#endif
     void CallStaticVoidMethod(jclass clazz, jmethodID methodID, ...)
     {
         va_list args;
@@ -1093,18 +1097,28 @@ typedef struct JavaVMInitArgs {
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+#ifdef LIBNATIVEHELPER_EXPORTS
+#undef JNIEXPORT
+#define JNIEXPORT __declspec(dllexport)
+#else
+#define JNIEXPORT __declspec(dllimport)
+#endif
+
 /*
  * VM initialization functions.
  *
  * Note these are the only symbols exported for JNI by the VM.
  */
-jint JNI_GetDefaultJavaVMInitArgs(void*);
-jint JNI_CreateJavaVM(JavaVM**, JNIEnv**, void*);
-jint JNI_GetCreatedJavaVMs(JavaVM**, jsize, jsize*);
+JNIEXPORT jint JNI_GetDefaultJavaVMInitArgs(void*);
+JNIEXPORT jint JNI_CreateJavaVM(JavaVM**, JNIEnv**, void*);
+JNIEXPORT jint JNI_GetCreatedJavaVMs(JavaVM**, jsize, jsize*);
 
 #ifdef _WIN32
 #define JNIIMPORT  __declspec(dllimport)
+#ifndef JNIEXPORT
 #define JNIEXPORT  __declspec(dllexport)
+#endif
 #else
 #define JNIIMPORT
 #define JNIEXPORT  __attribute__ ((visibility ("default")))

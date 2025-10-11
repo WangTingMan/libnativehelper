@@ -50,7 +50,7 @@ public:
         }
     }
 
-    T release() __attribute__((warn_unused_result)) {
+    T release() /*__attribute__((warn_unused_result))*/ {
         T localRef = mLocalRef;
         mLocalRef = nullptr;
         return localRef;

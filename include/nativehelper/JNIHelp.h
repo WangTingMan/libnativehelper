@@ -22,14 +22,18 @@
  */
 #pragma once
 
+#if __has_include(<sys / cdefs.h>)
 #include <sys/cdefs.h>
+#endif
 
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if __has_include(<unistd.h>)
 #include <unistd.h>
+#endif
 
 #include <jni.h>
 

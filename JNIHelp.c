@@ -306,6 +306,18 @@ static jstring CreateExceptionMsg(JNIEnv* env, const char* msg) {
  * the macro, or manipulate the va_list to replace the C string to a jstring.
  * This seems like the cleaner solution.
  */
+#ifdef _MSC_VER
+#define THROW_EXCEPTION_WITH_MESSAGE(env, className, ctorSig, msg, ...)                       \
+    int _status = 0;                                                                          \
+    {                                                                                         \
+        jstring _detailMessage = CreateExceptionMsg(env, msg);                                \
+        _status = ThrowException(env, className, ctorSig, _detailMessage, ##__VA_ARGS__);     \
+        if (_detailMessage != NULL) {                                                         \
+            (*env)->DeleteLocalRef(env, _detailMessage);                                      \
+        }                                                                                     \
+    }                                                                                         \
+    return _status;
+#else
 #define THROW_EXCEPTION_WITH_MESSAGE(env, className, ctorSig, msg, ...) ({                 \
     jstring _detailMessage = CreateExceptionMsg(env, msg);                                 \
     int _status = ThrowException(env, className, ctorSig, _detailMessage, ## __VA_ARGS__); \
@@ -313,6 +325,7 @@ static jstring CreateExceptionMsg(JNIEnv* env, const char* msg) {
         (*env)->DeleteLocalRef(env, _detailMessage);                                       \
     }                                                                                      \
     _status; })
+#endif
 
 //
 // JNIHelp external API
@@ -358,7 +371,7 @@ void jniLogException(JNIEnv* env, int priority, const char* tag, jthrowable thro
 }
 
 int jniThrowException(JNIEnv* env, const char* className, const char* message) {
-    return THROW_EXCEPTION_WITH_MESSAGE(env, className, "(Ljava/lang/String;)V", message);
+    THROW_EXCEPTION_WITH_MESSAGE(env, className, "(Ljava/lang/String;)V", message);
 }
 
 int jniThrowExceptionFmt(JNIEnv* env, const char* className, const char* fmt, va_list args) {
@@ -382,7 +395,7 @@ int jniThrowIOException(JNIEnv* env, int errno_value) {
 }
 
 int jniThrowErrnoException(JNIEnv* env, const char* functionName, int errno_value) {
-    return THROW_EXCEPTION_WITH_MESSAGE(env, "android/system/ErrnoException",
+    THROW_EXCEPTION_WITH_MESSAGE(env, "android/system/ErrnoException",
             "(Ljava/lang/String;I)V", functionName, errno_value);
 }
 

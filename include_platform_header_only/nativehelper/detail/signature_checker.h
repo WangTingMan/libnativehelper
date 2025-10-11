@@ -56,7 +56,7 @@ namespace detail {
 // instead compilation will abort with a stack trace.
 //
 // Inspect the frame above this one to see the exact nature of the failure.
-inline void jni_assertion_failure(const char* /*msg*/) __attribute__((noreturn));
+inline void jni_assertion_failure(const char* /*msg*/) /*__attribute__((noreturn))*/;
 inline void jni_assertion_failure(const char* /*msg*/) {
   std::terminate();
 }

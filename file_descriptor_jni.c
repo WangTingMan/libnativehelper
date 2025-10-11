@@ -23,6 +23,10 @@
 
 #include "JniConstants.h"
 
+#ifndef _Nullable
+#define _Nullable
+#endif
+
 static void EnsureArgumentIsFileDescriptor(JNIEnv* env, jobject instance) {
     ALOG_ALWAYS_FATAL_IF(instance == NULL, "FileDescriptor is NULL");
     jclass jifd = JniConstants_FileDescriptorClass(env);
